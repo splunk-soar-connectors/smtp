@@ -624,7 +624,7 @@ class SmtpConnector(BaseConnector):
         self.save_progress(phantom.APP_PROG_CONNECTING_TO_ELLIPSES, server)
 
         # default the ssl config to non SSL i.e. either None or StartTLS
-        func_to_use = getattr(smtplib, "SMTP")
+        func_to_use = smtplib.SMTP
 
         # Get the SSL config to use
         ssl_config = config.get(SMTP_JSON_SSL_CONFIG, SSL_CONFIG_STARTTLS)
@@ -635,7 +635,7 @@ class SmtpConnector(BaseConnector):
 
         # if it is SSL, (not None or StartTLS) then the function to call is different
         if ssl_config == SSL_CONFIG_SSL:
-            func_to_use = getattr(smtplib, "SMTP_SSL")
+            func_to_use = smtplib.SMTP_SSL
 
         # use the port if specified
         if SMTP_JSON_PORT in config:
@@ -1277,7 +1277,7 @@ class SmtpConnector(BaseConnector):
         if not email_from:
             return action_result.set_status(phantom.APP_ERROR, "Error: failed to get email sender")
 
-        if not len(email_to):
+        if not email_to:
             return action_result.set_status(
                 phantom.APP_ERROR, "Error: failed to get email recipients"
             )
