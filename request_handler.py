@@ -120,7 +120,9 @@ class RequestStateHandler:
     def _encrypt_state(self, state):
         if "oauth_token" in state:
             oauth_token = state["oauth_token"]
-            state["oauth_token"] = encryption_helper.encrypt(json.dumps(oauth_token), self._asset_id)  # pylint: disable=E1101
+            state["oauth_token"] = encryption_helper.encrypt(
+                json.dumps(oauth_token), self._asset_id
+            )  # pylint: disable=E1101
         return state
 
     def _decrypt_state(self, state):

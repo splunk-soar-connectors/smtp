@@ -99,7 +99,11 @@ class SmtpConnector(BaseConnector):
             if not config.get(key):
                 return action_result.set_status(
                     phantom.APP_ERROR,
-                    SMTP_REQUIRED_PARAM_AUTH.format(self._auth_mechanism, self._auth_mechanism, ", ".join(i for i in required_params)),
+                    SMTP_REQUIRED_PARAM_AUTH.format(
+                        self._auth_mechanism,
+                        self._auth_mechanism,
+                        ", ".join(i for i in required_params),
+                    ),
                 )
 
         self._access_token = self._state.get("oauth_token", {}).get("access_token")
@@ -112,7 +116,9 @@ class SmtpConnector(BaseConnector):
                 if self._refresh_token:
                     self._refresh_token = self.decrypt_state(self._refresh_token, "refresh")
             except Exception as e:
-                self.debug_print(f"{SMTP_DECRYPTION_ERROR}: {self._get_error_message_from_exception(e)}")
+                self.debug_print(
+                    f"{SMTP_DECRYPTION_ERROR}: {self._get_error_message_from_exception(e)}"
+                )
                 return self.set_status(phantom.APP_ERROR, SMTP_DECRYPTION_ERROR)
 
         if phantom.is_fail(self._connect_to_server_helper(action_result)):
@@ -135,7 +141,11 @@ class SmtpConnector(BaseConnector):
             if not config.get(key):
                 return action_result.set_status(
                     phantom.APP_ERROR,
-                    SMTP_REQUIRED_PARAM_AUTH.format(self._auth_mechanism, self._auth_mechanism, ", ".join(i for i in required_params)),
+                    SMTP_REQUIRED_PARAM_AUTH.format(
+                        self._auth_mechanism,
+                        self._auth_mechanism,
+                        ", ".join(i for i in required_params),
+                    ),
                 )
 
         if phantom.is_fail(self._connect_to_server_helper(action_result)):
@@ -180,7 +190,9 @@ class SmtpConnector(BaseConnector):
                 auth = auth_handlers[auth_type](action_result)
                 if phantom.is_fail(auth):
                     msg = action_result.get_message()
-                    self.save_progress(SMTP_AUTH_FAILED_ACTION_MESSAGE.format(action_id, auth_type, msg))  # nosemgrep
+                    self.save_progress(
+                        SMTP_AUTH_FAILED_ACTION_MESSAGE.format(action_id, auth_type, msg)
+                    )  # nosemgrep
                     if auth_type == SMTP_PASSWORD_LESS_AUTH_TYPE:
                         if action_id != SMTP_TEST_CONNECTIVITY:
                             msg = f"Authentication failed for connecting to server with {SMTP_ALLOWED_AUTH_TYPES[1:]} types \
@@ -193,7 +205,9 @@ class SmtpConnector(BaseConnector):
         # Check specific auth type as per input given by user in auth_type parameter
         auth_handler = auth_handlers.get(auth_type)
         if auth_handler is None:
-            return action_result.set_status(phantom.APP_ERROR, f"Unsupported authentication type: {auth_type}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Unsupported authentication type: {auth_type}"
+            )
 
         self.save_progress(SMTP_AUTH_MESSAGE.format(auth_type))  # nosemgrep
         auth = auth_handler(action_result)
@@ -213,14 +227,20 @@ class SmtpConnector(BaseConnector):
             try:
                 if "oauth_token" in self._state:
                     if self._access_token:
-                        self._state["oauth_token"]["access_token"] = self.encrypt_state(self._access_token, "access")
+                        self._state["oauth_token"]["access_token"] = self.encrypt_state(
+                            self._access_token, "access"
+                        )
                     if self._refresh_token:
-                        self._state["oauth_token"]["refresh_token"] = self.encrypt_state(self._refresh_token, "refresh")
+                        self._state["oauth_token"]["refresh_token"] = self.encrypt_state(
+                            self._refresh_token, "refresh"
+                        )
                     else:
                         self._state["oauth_token"]["refresh_token"] = self._refresh_token
                     self._state[SMTP_STATE_IS_ENCRYPTED] = True
             except Exception as e:
-                self.error_print(f"{SMTP_ENCRYPTION_ERROR}: {self._get_error_message_from_exception(e)}")
+                self.error_print(
+                    f"{SMTP_ENCRYPTION_ERROR}: {self._get_error_message_from_exception(e)}"
+                )
                 return self.set_status(phantom.APP_ERROR, SMTP_ENCRYPTION_ERROR)
 
         self.save_state(self._state)
@@ -260,34 +280,47 @@ class SmtpConnector(BaseConnector):
             if not r:
                 message = f"Status Code: {r.status_code}"
                 if r.text:
-                    message = "{} Error from Server: {}".format(message, r.text.replace("{", "{{").replace("}", "}}"))
-                return action_result.set_status(phantom.APP_ERROR, f"Error retrieving system info, {message}"), None
+                    message = "{} Error from Server: {}".format(
+                        message, r.text.replace("{", "{{").replace("}", "}}")
+                    )
+                return action_result.set_status(
+                    phantom.APP_ERROR, f"Error retrieving system info, {message}"
+                ), None
         except Exception as e:
             return action_result.set_status(phantom.APP_ERROR, f"Error : {e}"), None
 
         try:
             resp_json = r.json()
         except Exception as e:
-            return action_result.set_status(phantom.APP_ERROR, "Error processing response JSON", e), None
+            return action_result.set_status(
+                phantom.APP_ERROR, "Error processing response JSON", e
+            ), None
 
         return phantom.APP_SUCCESS, resp_json
 
     def _get_phantom_base_url_smtp(self, action_result):
-        ret_val, resp_json = self.make_rest_call(action_result, f"{self.get_phantom_base_url()}rest/system_info")
+        ret_val, resp_json = self.make_rest_call(
+            action_result, f"{self.get_phantom_base_url()}rest/system_info"
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status(), None
 
         phantom_base_url = resp_json.get("base_url")
         if not phantom_base_url:
-            return action_result.set_status(phantom.APP_ERROR, "SOAR Base URL is not configured, please configure it in System Settings"), None
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                "SOAR Base URL is not configured, please configure it in System Settings",
+            ), None
 
         phantom_base_url = phantom_base_url.strip("/")
 
         return phantom.APP_SUCCESS, phantom_base_url
 
     def _get_asset_name(self, action_result):
-        ret_val, resp_json = self.make_rest_call(action_result, f"{self.get_phantom_base_url()}rest/asset/{self.get_asset_id()}")
+        ret_val, resp_json = self.make_rest_call(
+            action_result, f"{self.get_phantom_base_url()}rest/asset/{self.get_asset_id()}"
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status(), None
@@ -313,7 +346,9 @@ class SmtpConnector(BaseConnector):
         app_json = self.get_app_json()
         app_name = app_json["name"]
         app_dir_name = _get_dir_name_from_app_name(app_name)
-        url_to_app_rest = "{}/rest/handler/{}_{}/{}".format(phantom_base_url, app_dir_name, app_json["appid"], asset_name)
+        url_to_app_rest = "{}/rest/handler/{}_{}/{}".format(
+            phantom_base_url, app_dir_name, app_json["appid"], asset_name
+        )
         return phantom.APP_SUCCESS, url_to_app_rest
 
     def _interactive_auth_initial(self, client_id, rsh, client_secret):
@@ -347,7 +382,13 @@ class SmtpConnector(BaseConnector):
 
         rsh.save_state(state)
         self.save_progress(f"Redirect URI: {app_rest_url}")
-        params = {"response_type": "code", "client_id": client_id, "state": asset_id, "redirect_uri": app_rest_url, "access_type": "offline"}
+        params = {
+            "response_type": "code",
+            "client_id": client_id,
+            "state": asset_id,
+            "redirect_uri": app_rest_url,
+            "access_type": "offline",
+        }
 
         if "gmail" in config[phantom.APP_JSON_SERVER]:
             params["prompt"] = "consent"
@@ -401,15 +442,26 @@ class SmtpConnector(BaseConnector):
         oauth_token = self._state.get("oauth_token", {})
         if not self._refresh_token:
             self._reset_state()
-            return phantom.APP_ERROR, "Unable to get refresh token. Please run Test Connectivity again."
+            return (
+                phantom.APP_ERROR,
+                "Unable to get refresh token. Please run Test Connectivity again.",
+            )
 
         if client_id != self._state.get("client_id", ""):
             self._reset_state()
-            return phantom.APP_ERROR, "Client ID has been changed. Please run Test Connectivity again."
+            return (
+                phantom.APP_ERROR,
+                "Client ID has been changed. Please run Test Connectivity again.",
+            )
 
         request_url = config.get("token_url")
 
-        body = {"grant_type": "refresh_token", "client_id": client_id, "refresh_token": self._refresh_token, "client_secret": client_secret}
+        body = {
+            "grant_type": "refresh_token",
+            "client_id": client_id,
+            "refresh_token": self._refresh_token,
+            "client_secret": client_secret,
+        }
 
         try:
             r = requests.post(request_url, data=body, timeout=DEFAULT_REQUEST_TIMEOUT)
@@ -420,7 +472,10 @@ class SmtpConnector(BaseConnector):
             response_json = r.json()
             if response_json.get("error"):
                 self._reset_state()
-                return phantom.APP_ERROR, "Invalid refresh token. Please run the test connectivity again."
+                return (
+                    phantom.APP_ERROR,
+                    "Invalid refresh token. Please run the test connectivity again.",
+                )
             oauth_token.update(r.json())
         except Exception:
             return phantom.APP_ERROR, "Error retrieving OAuth Token"
@@ -443,7 +498,10 @@ class SmtpConnector(BaseConnector):
         # Run the initial authentication flow only if current action is test connectivity
         if self.get_action_identifier() != self.ACTION_ID_TEST_CONNECTIVITY:
             if not self._access_token:
-                return phantom.APP_ERROR, "Unable to get access token. Has Test Connectivity been run?"
+                return (
+                    phantom.APP_ERROR,
+                    "Unable to get access token. Has Test Connectivity been run?",
+                )
 
             try:
                 ret_val = self._connect_to_server(action_result)
@@ -527,24 +585,26 @@ class SmtpConnector(BaseConnector):
         try:
             config = self.get_config()
             exception_message = self._get_error_message_from_exception(e)
-            port_message = " Please try without specifying the port. " if (config.get(SMTP_JSON_PORT)) else " "
+            port_message = (
+                " Please try without specifying the port. " if (config.get(SMTP_JSON_PORT)) else " "
+            )
 
             if (config[SMTP_JSON_SSL_CONFIG] == SSL_CONFIG_SSL) and ("ssl.c" in exception_message):
-                message = (
-                    f"{SMTP_ERROR_SMTP_CONNECTIVITY_TO_SERVER}.\r\n{SMTP_ERROR_SSL_CONFIG_SSL}{port_message}Error Text: {exception_message}"
-                )
+                message = f"{SMTP_ERROR_SMTP_CONNECTIVITY_TO_SERVER}.\r\n{SMTP_ERROR_SSL_CONFIG_SSL}{port_message}Error Text: {exception_message}"
                 return action_result.set_status(phantom.APP_ERROR, message)
 
-            if (config[SMTP_JSON_SSL_CONFIG] == SSL_CONFIG_STARTTLS) and ("unexpectedly close" in exception_message):
-                message = (
-                    f"{SMTP_ERROR_SMTP_CONNECTIVITY_TO_SERVER}.\r\n{SMTP_ERROR_STARTTLS_CONFIG}{port_message}Error Text:{exception_message}"
-                )
+            if (config[SMTP_JSON_SSL_CONFIG] == SSL_CONFIG_STARTTLS) and (
+                "unexpectedly close" in exception_message
+            ):
+                message = f"{SMTP_ERROR_SMTP_CONNECTIVITY_TO_SERVER}.\r\n{SMTP_ERROR_STARTTLS_CONFIG}{port_message}Error Text:{exception_message}"
                 return action_result.set_status(phantom.APP_ERROR, message)
 
         except Exception:
             pass
 
-        return action_result.set_status(phantom.APP_ERROR, f"{SMTP_ERROR_SMTP_CONNECTIVITY_TO_SERVER}. {exception_message}")
+        return action_result.set_status(
+            phantom.APP_ERROR, f"{SMTP_ERROR_SMTP_CONNECTIVITY_TO_SERVER}. {exception_message}"
+        )
 
     def _cleanup(self):
         if self._smtp_conn:
@@ -579,7 +639,9 @@ class SmtpConnector(BaseConnector):
 
         # use the port if specified
         if SMTP_JSON_PORT in config:
-            ret_val, port_data = self._validate_integer(action_result, config[SMTP_JSON_PORT], SMTP_JSON_PORT, True)
+            ret_val, port_data = self._validate_integer(
+                action_result, config[SMTP_JSON_PORT], SMTP_JSON_PORT, True
+            )
             if phantom.is_fail(ret_val):
                 return action_result.set_status(phantom.APP_ERROR, port_data)
 
@@ -605,21 +667,32 @@ class SmtpConnector(BaseConnector):
                         phantom.APP_ERROR,
                         "A username must be specified to run test connectivity using OAuth. Please check your asset configuration.",
                     )
-                auth_string = self._generate_oauth_string(config[phantom.APP_JSON_USERNAME], self._access_token)
+                auth_string = self._generate_oauth_string(
+                    config[phantom.APP_JSON_USERNAME], self._access_token
+                )
                 # self._smtp_conn.ehlo(config.get("client_id"))
-                response_code, response_message = self._smtp_conn.docmd("AUTH", f"XOAUTH2 {auth_string}")
+                response_code, response_message = self._smtp_conn.docmd(
+                    "AUTH", f"XOAUTH2 {auth_string}"
+                )
             elif self._auth_mechanism == SMTP_BASIC_AUTH_TYPE:
                 self.debug_print("username and password used")
-                response_code, response_message = self._smtp_conn.login(config[phantom.APP_JSON_USERNAME], config[phantom.APP_JSON_PASSWORD])
+                response_code, response_message = self._smtp_conn.login(
+                    config[phantom.APP_JSON_USERNAME], config[phantom.APP_JSON_PASSWORD]
+                )
             elif self._auth_mechanism == SMTP_PASSWORD_LESS_AUTH_TYPE:
                 self.debug_print(SMTP_MESSAGE_SKIP_AUTH_NO_USERNAME_PASSWORD)
                 response_code, response_message = (None, None)
             else:
                 self.debug_print(f"Unsupported auth_mechanism: {self._auth_mechanism}")
-                return action_result.set_status(phantom.APP_ERROR, "Login failed due to an unsupported auth mechanism. This shouldn't happen.")
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    "Login failed due to an unsupported auth mechanism. This shouldn't happen.",
+                )
 
         except Exception as e:
-            self.debug_print(f"Exception occurred while attempting to login using OAuth. Details: {e}")
+            self.debug_print(
+                f"Exception occurred while attempting to login using OAuth. Details: {e}"
+            )
             # If token is expired, use the refresh token to re-new the access token
             error_text = self._get_error_message_from_exception(e)
             if first_try and is_oauth and "Invalid credentials" in error_text:
@@ -638,9 +711,13 @@ class SmtpConnector(BaseConnector):
                 decoded_str = decoded_bytes.decode("ascii")
                 json_str = json.loads(decoded_str)
 
-                if "gmail" not in config[phantom.APP_JSON_SERVER] and json_str.get("status") == "400":
+                if (
+                    "gmail" not in config[phantom.APP_JSON_SERVER]
+                    and json_str.get("status") == "400"
+                ):
                     return action_result.set_status(
-                        phantom.APP_ERROR, "Could not connect to server, please check your asset configuration and re-run test connectivity"
+                        phantom.APP_ERROR,
+                        "Could not connect to server, please check your asset configuration and re-run test connectivity",
                     )
                 ret_val, message = self._interactive_auth_refresh()
                 if not ret_val:
@@ -652,9 +729,12 @@ class SmtpConnector(BaseConnector):
                     return action_result.set_status(phantom.APP_ERROR, message)
                 return self._connect_to_server(action_result, False)
             elif response_code != 235:
-                self.debug_print(f"Error while connecting to SMTP server, Response code: {response_code}, Response: {response_message}")
+                self.debug_print(
+                    f"Error while connecting to SMTP server, Response code: {response_code}, Response: {response_message}"
+                )
                 return action_result.set_status(
-                    phantom.APP_ERROR, f"Logging in error, response_code: {response_code} response: {response_message}"
+                    phantom.APP_ERROR,
+                    f"Logging in error, response_code: {response_code} response: {response_message}",
                 )
 
         self.save_progress(SMTP_SUCC_SMTP_CONNECTIVITY_TO_SERVER)
@@ -676,7 +756,9 @@ class SmtpConnector(BaseConnector):
             outer.attach(part_plain)
 
         except Exception as e:
-            self.debug_print(f"Error in converting html body to text {self._get_error_message_from_exception(e)}")
+            self.debug_print(
+                f"Error in converting html body to text {self._get_error_message_from_exception(e)}"
+            )
 
         try:
             # lastly attach html
@@ -687,7 +769,9 @@ class SmtpConnector(BaseConnector):
 
             outer.attach(part_html)
         except Exception as e:
-            self.debug_print(f"Error while attaching html body to outer {self._get_error_message_from_exception(e)}")
+            self.debug_print(
+                f"Error while attaching html body to outer {self._get_error_message_from_exception(e)}"
+            )
 
         return phantom.APP_SUCCESS
 
@@ -742,7 +826,9 @@ class SmtpConnector(BaseConnector):
                 encoders.encode_base64(msg)
             else:
                 try:
-                    _, _, vault_meta_info = ph_rules.vault_info(container_id=self.get_container_id(), vault_id=attachment_vault_id)
+                    _, _, vault_meta_info = ph_rules.vault_info(
+                        container_id=self.get_container_id(), vault_id=attachment_vault_id
+                    )
                     if not vault_meta_info:
                         _, _, vault_meta_info = ph_rules.vault_info(vault_id=attachment_vault_id)
                         if not vault_meta_info:
@@ -796,7 +882,9 @@ class SmtpConnector(BaseConnector):
                         # Encode the payload using Base64
                         encoders.encode_base64(msg)
                 except Exception as e:
-                    return action_result.set_status(phantom.APP_ERROR, self._get_error_message_from_exception(e))
+                    return action_result.set_status(
+                        phantom.APP_ERROR, self._get_error_message_from_exception(e)
+                    )
 
             # Set the filename parameter
             msg.add_header("Content-Disposition", "attachment", filename=filename)
@@ -902,7 +990,10 @@ class SmtpConnector(BaseConnector):
             else:
                 outer = MIMEText(param[SMTP_JSON_BODY], "plain", message_encoding)
         except Exception as e:
-            return action_result.set_status(phantom.APP_ERROR, f"{SMTP_UNICODE_ERROR_MESSAGE}. {self._get_error_message_from_exception(e)}")
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                f"{SMTP_UNICODE_ERROR_MESSAGE}. {self._get_error_message_from_exception(e)}",
+            )
 
         if SMTP_JSON_HEADERS in param:
             try:
@@ -917,7 +1008,9 @@ class SmtpConnector(BaseConnector):
                         outer[header] = value
             except Exception:
                 # Break and return error if headers is not a correctly formatted dict.
-                return action_result.set_status(phantom.APP_ERROR, SMTP_ERROR_PARSE_HEADERS.format(param[SMTP_JSON_HEADERS]))
+                return action_result.set_status(
+                    phantom.APP_ERROR, SMTP_ERROR_PARSE_HEADERS.format(param[SMTP_JSON_HEADERS])
+                )
 
         to_comma_sep_list = param[SMTP_JSON_TO]
         cc_comma_sep_list = param.get(SMTP_JSON_CC, None)
@@ -959,13 +1052,20 @@ class SmtpConnector(BaseConnector):
             mail_options = list()
             if smtputf8:
                 mail_options.append("SMTPUTF8")
-            refused_recipients = self._smtp_conn.sendmail(email_from, to_list, outer.as_string(), mail_options=mail_options)
+            refused_recipients = self._smtp_conn.sendmail(
+                email_from, to_list, outer.as_string(), mail_options=mail_options
+            )
             if refused_recipients:
                 return self._set_refused_recipients_error(action_result, refused_recipients)
         except UnicodeEncodeError:
-            return action_result.set_status(phantom.APP_ERROR, f"{SMTP_ERROR_SMTP_SEND_EMAIL}. {SMTP_ERROR_SMTPUTF8_CONFIG}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"{SMTP_ERROR_SMTP_SEND_EMAIL}. {SMTP_ERROR_SMTPUTF8_CONFIG}"
+            )
         except Exception as e:
-            return action_result.set_status(phantom.APP_ERROR, f"{SMTP_ERROR_SMTP_SEND_EMAIL}. {self._get_error_message_from_exception(e)}")
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                f"{SMTP_ERROR_SMTP_SEND_EMAIL}. {self._get_error_message_from_exception(e)}",
+            )
 
         if self.invalid_vault_ids:
             return action_result.set_status(
@@ -992,7 +1092,10 @@ class SmtpConnector(BaseConnector):
         try:
             status_code = self._send_email(param, action_result)
         except Exception as e:
-            return action_result.set_status(phantom.APP_ERROR, f"{SMTP_ERROR_SMTP_SEND_EMAIL}. {self._get_error_message_from_exception(e)}")
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                f"{SMTP_ERROR_SMTP_SEND_EMAIL}. {self._get_error_message_from_exception(e)}",
+            )
 
         return status_code
 
@@ -1047,12 +1150,18 @@ class SmtpConnector(BaseConnector):
         # Check auth type and connect to the server
         self.debug_print("Checking auth type and connecting to the server")
         if phantom.is_fail(self._process_auth_type(action_result)):
-            action_result.append_to_message(SMTP_ERROR_CONNECTIVITY_TEST.format(config.get("auth_type", self._auth_mechanism)))
+            action_result.append_to_message(
+                SMTP_ERROR_CONNECTIVITY_TEST.format(config.get("auth_type", self._auth_mechanism))
+            )
             return action_result.get_status()
 
         if self._auth_mechanism == SMTP_PASSWORD_LESS_AUTH_TYPE:
-            self.save_progress(SMTP_SUCC_CONNECTIVITY_TEST.format(self._auth_mechanism))  # nosemgrep
-            return action_result.set_status(phantom.APP_SUCCESS, SMTP_SUCC_CONNECTIVITY_TEST.format(self._auth_mechanism))
+            self.save_progress(
+                SMTP_SUCC_CONNECTIVITY_TEST.format(self._auth_mechanism)
+            )  # nosemgrep
+            return action_result.set_status(
+                phantom.APP_SUCCESS, SMTP_SUCC_CONNECTIVITY_TEST.format(self._auth_mechanism)
+            )
 
         param = {
             SMTP_JSON_TO: (config.get("sender_address") or config[phantom.APP_JSON_USERNAME]),
@@ -1068,14 +1177,17 @@ class SmtpConnector(BaseConnector):
             self.debug_print("connect failed")
             self.save_progress(f"Error message: {action_result.get_message()}")
             return action_result.set_status(
-                phantom.APP_ERROR, SMTP_ERROR_CONNECTIVITY_TEST.format(config.get("auth_type", self._auth_mechanism))
+                phantom.APP_ERROR,
+                SMTP_ERROR_CONNECTIVITY_TEST.format(config.get("auth_type", self._auth_mechanism)),
             )
 
         self.save_progress(SMTP_DONE)
 
         self.debug_print("connect passed")
         self.save_progress(SMTP_SUCC_CONNECTIVITY_TEST.format(self._auth_mechanism))  # nosemgrep
-        return action_result.set_status(phantom.APP_SUCCESS, SMTP_SUCC_CONNECTIVITY_TEST.format(self._auth_mechanism))
+        return action_result.set_status(
+            phantom.APP_SUCCESS, SMTP_SUCC_CONNECTIVITY_TEST.format(self._auth_mechanism)
+        )
 
     def html_to_text(self, html):
         soup = BeautifulSoup(html, "html.parser")
@@ -1145,7 +1257,9 @@ class SmtpConnector(BaseConnector):
                     strip=True,
                 )
             except Exception:
-                return action_result.set_status(phantom.APP_ERROR, "Error: failed to sanitize HTML body")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Error: failed to sanitize HTML body"
+                )
         else:
             # Decode character references only when sanitization is disabled.
             # Unescaping sanitized output would undo Bleach's protection.
@@ -1164,16 +1278,22 @@ class SmtpConnector(BaseConnector):
             return action_result.set_status(phantom.APP_ERROR, "Error: failed to get email sender")
 
         if not len(email_to):
-            return action_result.set_status(phantom.APP_ERROR, "Error: failed to get email recipients")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Error: failed to get email recipients"
+            )
 
         if email_headers:
             try:
                 email_headers = json.loads(email_headers)
             except Exception:
-                return action_result.set_status(phantom.APP_ERROR, "Error: custom email headers field is not valid json")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Error: custom email headers field is not valid json"
+                )
 
             if not isinstance(email_headers, dict):
-                return action_result.set_status(phantom.APP_ERROR, "Error: custom email headers field is not a dictionary")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Error: custom email headers field is not a dictionary"
+                )
 
         else:
             email_headers = {}
@@ -1182,10 +1302,14 @@ class SmtpConnector(BaseConnector):
             try:
                 attachment_json = json.loads(attachment_json)
             except Exception:
-                return action_result.set_status(phantom.APP_ERROR, "Error: attachment json field is not valid json")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Error: attachment json field is not valid json"
+                )
 
             if not isinstance(attachment_json, list):
-                return action_result.set_status(phantom.APP_ERROR, "Error: attachment json field is not a list")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Error: attachment json field is not a list"
+                )
 
             has_dictionary = False
             for x in attachment_json:
@@ -1195,7 +1319,8 @@ class SmtpConnector(BaseConnector):
 
             if not has_dictionary:
                 return action_result.set_status(
-                    phantom.APP_ERROR, 'Error: attachment json field does not contain any dictionaries with the "vault_id" key'
+                    phantom.APP_ERROR,
+                    'Error: attachment json field does not contain any dictionaries with the "vault_id" key',
                 )
 
             for attachment in attachment_json:
@@ -1207,9 +1332,13 @@ class SmtpConnector(BaseConnector):
             attachment_json = []
 
         for i in range(1, 6):
-            attachment_json += [{"vault_id": param.get(f"attachment{i}"), "content_id": param.get(f"content_id{i}")}]
+            attachment_json += [
+                {"vault_id": param.get(f"attachment{i}"), "content_id": param.get(f"content_id{i}")}
+            ]
 
-        attachment_json = list(filter(lambda x: isinstance(x, dict) and x.get("vault_id"), attachment_json))
+        attachment_json = list(
+            filter(lambda x: isinstance(x, dict) and x.get("vault_id"), attachment_json)
+        )
 
         root = MIMEMultipart("related")
 
@@ -1249,19 +1378,26 @@ class SmtpConnector(BaseConnector):
                 msg.attach(MIMEText(email_text, "plain", "ascii"))
                 msg.attach(MIMEText(email_html, "html", "ascii"))
         except Exception as e:
-            return action_result.set_status(phantom.APP_ERROR, f"{SMTP_UNICODE_ERROR_MESSAGE}. {self._get_error_message_from_exception(e)}")
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                f"{SMTP_UNICODE_ERROR_MESSAGE}. {self._get_error_message_from_exception(e)}",
+            )
         root.attach(msg)
 
         for x in attachment_json:
             vault_id = x["vault_id"]
             content_id = x.get("content_id")
             try:
-                _, _, data = ph_rules.vault_info(container_id=self.get_container_id(), vault_id=vault_id)
+                _, _, data = ph_rules.vault_info(
+                    container_id=self.get_container_id(), vault_id=vault_id
+                )
                 if not data:
                     _, _, data = ph_rules.vault_info(vault_id=vault_id)
                 data = list(data)
             except Exception:
-                return action_result.set_status(phantom.APP_ERROR, f"Error: failed to find vault ID: {vault_id}")
+                return action_result.set_status(
+                    phantom.APP_ERROR, f"Error: failed to find vault ID: {vault_id}"
+                )
 
             if data and len(data) > 0 and isinstance(data[0], dict) and data[0].get("path"):
                 path = data[0].get("path")
@@ -1295,16 +1431,24 @@ class SmtpConnector(BaseConnector):
                             encoders.encode_base64(attachment)
 
                 except Exception:
-                    return action_result.set_status(phantom.APP_ERROR, f"Error: failed to read the file for the vault ID: {vault_id}")
+                    return action_result.set_status(
+                        phantom.APP_ERROR,
+                        f"Error: failed to read the file for the vault ID: {vault_id}",
+                    )
 
                 if content_id:
-                    attachment.add_header("Content-ID", "<{}>".format(content_id.strip().lstrip("<").rstrip(">").strip()))
+                    attachment.add_header(
+                        "Content-ID",
+                        "<{}>".format(content_id.strip().lstrip("<").rstrip(">").strip()),
+                    )
                 else:
                     attachment.add_header("Content-Disposition", "attachment", filename=filename)
                 root.attach(attachment)
 
             else:
-                return action_result.set_status(phantom.APP_ERROR, f"Error: failed to find vault id: {vault_id}")
+                return action_result.set_status(
+                    phantom.APP_ERROR, f"Error: failed to find vault id: {vault_id}"
+                )
 
         try:
             # Provided mail_options=["SMTPUTF8"], to allow Unicode characters for py3 in to_list parameter
@@ -1312,14 +1456,21 @@ class SmtpConnector(BaseConnector):
             mail_options = list()
             if smtputf8:
                 mail_options.append("SMTPUTF8")
-            refused_recipients = self._smtp_conn.sendmail(email_from, email_to, root.as_string(), mail_options=mail_options)
+            refused_recipients = self._smtp_conn.sendmail(
+                email_from, email_to, root.as_string(), mail_options=mail_options
+            )
             if refused_recipients:
                 return self._set_refused_recipients_error(action_result, refused_recipients)
 
         except UnicodeEncodeError:
-            return action_result.set_status(phantom.APP_ERROR, f"{SMTP_ERROR_SMTP_SEND_EMAIL}. {SMTP_ERROR_SMTPUTF8_CONFIG}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"{SMTP_ERROR_SMTP_SEND_EMAIL}. {SMTP_ERROR_SMTPUTF8_CONFIG}"
+            )
         except Exception as e:
-            return action_result.set_status(phantom.APP_ERROR, f"{SMTP_ERROR_SMTP_SEND_EMAIL}. {self._get_error_message_from_exception(e)}")
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                f"{SMTP_ERROR_SMTP_SEND_EMAIL}. {self._get_error_message_from_exception(e)}",
+            )
 
         return action_result.set_status(phantom.APP_SUCCESS, SMTP_SUCC_SMTP_EMAIL_SENT)
 
@@ -1345,11 +1496,15 @@ class SmtpConnector(BaseConnector):
         # So, to maintain the uniformity the Filter object has been explicitly type casted to List
 
         if not len(email_from):
-            return action_result.set_status(phantom.APP_ERROR, SMTP_ERROR_TO_FROM_UNAVAILABLE.format("sender (from)"))
+            return action_result.set_status(
+                phantom.APP_ERROR, SMTP_ERROR_TO_FROM_UNAVAILABLE.format("sender (from)")
+            )
 
         # In case the user provides 'CC' or 'BCC' but does not provide 'To'
         if not len(email_to_str):
-            return action_result.set_status(phantom.APP_ERROR, SMTP_ERROR_TO_FROM_UNAVAILABLE.format("recipient (to)"))
+            return action_result.set_status(
+                phantom.APP_ERROR, SMTP_ERROR_TO_FROM_UNAVAILABLE.format("recipient (to)")
+            )
 
         email_to = [x.strip() for x in msg["to"].split(",")]
         if msg["cc"]:
@@ -1370,14 +1525,21 @@ class SmtpConnector(BaseConnector):
             if smtputf8:
                 mail_options.append("SMTPUTF8")
             self.debug_print("Making SMTP call")
-            refused_recipients = self._smtp_conn.sendmail(email_from, email_to, msg.as_string(), mail_options=mail_options)
+            refused_recipients = self._smtp_conn.sendmail(
+                email_from, email_to, msg.as_string(), mail_options=mail_options
+            )
             if refused_recipients:
                 return self._set_refused_recipients_error(action_result, refused_recipients)
 
         except UnicodeEncodeError:
-            return action_result.set_status(phantom.APP_ERROR, f"{SMTP_ERROR_SMTP_SEND_EMAIL}. {SMTP_ERROR_SMTPUTF8_CONFIG}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"{SMTP_ERROR_SMTP_SEND_EMAIL}. {SMTP_ERROR_SMTPUTF8_CONFIG}"
+            )
         except Exception as e:
-            return action_result.set_status(phantom.APP_ERROR, f"{SMTP_ERROR_SMTP_SEND_EMAIL}. {self._get_error_message_from_exception(e)}")
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                f"{SMTP_ERROR_SMTP_SEND_EMAIL}. {self._get_error_message_from_exception(e)}",
+            )
 
         return action_result.set_status(phantom.APP_SUCCESS, SMTP_SUCC_SMTP_EMAIL_SENT)
 
@@ -1416,7 +1578,9 @@ if __name__ == "__main__":
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None
@@ -1449,7 +1613,13 @@ if __name__ == "__main__":
             headers["Referer"] = login_url
 
             print("Logging into Platform to get the session id")
-            r2 = requests.post(login_url, verify=verify, data=data, headers=headers, timeout=DEFAULT_REQUEST_TIMEOUT)
+            r2 = requests.post(
+                login_url,
+                verify=verify,
+                data=data,
+                headers=headers,
+                timeout=DEFAULT_REQUEST_TIMEOUT,
+            )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
             print("Unable to get session id from the platform. Error: " + str(e))
