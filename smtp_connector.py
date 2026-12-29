@@ -778,9 +778,13 @@ class SmtpConnector(BaseConnector):
     def _set_refused_recipients_error(self, action_result, refused_recipients):
         refused_details = {}
         for recipient, (status_code, response) in refused_recipients.items():
-            if isinstance(response, bytes):
-                response = response.decode(errors="replace")
-            refused_details[recipient] = {"status_code": status_code, "response": str(response)}
+            response_text = (
+                response.decode(errors="replace") if isinstance(response, bytes) else response
+            )
+            refused_details[recipient] = {
+                "status_code": status_code,
+                "response": str(response_text),
+            }
 
         action_result.add_data({"refused_recipients": refused_details})
         action_result.update_summary({"refused_recipients": sorted(refused_details)})
