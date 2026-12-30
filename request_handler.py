@@ -21,7 +21,7 @@ import encryption_helper
 import requests
 from django.http import HttpResponse
 
-from smtp_consts import *
+import smtp_consts as consts
 
 
 def handle_request(request, path_parts):
@@ -73,7 +73,9 @@ class SMTPRequestHandler:
         }
 
         try:
-            r = requests.post(token_url, data=body, timeout=DEFAULT_REQUEST_TIMEOUT)  # nosemgrep
+            r = requests.post(  # nosemgrep
+                token_url, data=body, timeout=consts.DEFAULT_REQUEST_TIMEOUT
+            )
             r.raise_for_status()
             resp_json = r.json()
 
