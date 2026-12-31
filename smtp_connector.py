@@ -1297,10 +1297,7 @@ class SmtpConnector(BaseConnector):
         encoding = config.get(consts.SMTP_ENCODING, False)
         smtputf8 = config.get(consts.SMTP_ALLOW_SMTPUTF8, False)
 
-        if encoding:
-            message_encoding = "utf-8"
-        else:
-            message_encoding = "ascii"
+        message_encoding = "utf-8" if encoding else "ascii"
 
         # Validation for the 'from' email address
         if not email_from:
