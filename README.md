@@ -1,7 +1,7 @@
 # SMTP
 
 Publisher: Splunk <br>
-Connector Version: 3.4.1 <br>
+Connector Version: 3.4.2 <br>
 Product Vendor: Generic <br>
 Product Name: SMTP <br>
 Minimum Product Version: 7.0.0
