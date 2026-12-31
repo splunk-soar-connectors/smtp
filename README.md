@@ -4,7 +4,7 @@ Publisher: Splunk <br>
 Connector Version: 3.4.1 <br>
 Product Vendor: Generic <br>
 Product Name: SMTP <br>
-Minimum Product Version: 6.3.0
+Minimum Product Version: 7.0.0
 
 This app provides the ability to send email using SMTP
 

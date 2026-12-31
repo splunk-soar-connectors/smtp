@@ -11,12 +11,12 @@
     "product_vendor": "Generic",
     "product_name": "SMTP",
     "product_version_regex": ".*",
-    "min_phantom_version": "6.3.0",
+    "min_phantom_version": "7.0.0",
     "rest_handler": "request_handler.handle_request",
     "license": "Copyright (c) 2016-2026 Splunk Inc.",
     "logo": "logo_splunk.svg",
     "logo_dark": "logo_splunk_dark.svg",
-    "python_version": "3.9, 3.13",
+    "python_version": "3.13",
     "fips_compliant": true,
     "latest_tested_versions": [
         "smtp.gmail.com, smtp.office365.com May 6, 2024"
@@ -715,31 +715,6 @@
             }
         }
     ],
-    "pip39_dependencies": {
-        "wheel": [
-            {
-                "module": "bleach",
-                "input_file": "wheels/py3/bleach-6.2.0-py3-none-any.whl"
-            },
-            {
-                "module": "bleach_allowlist",
-                "input_file": "wheels/shared/bleach_allowlist-1.0.3-py2.py3-none-any.whl"
-            },
-            {
-                "module": "pytidyhtml5",
-                "input_file": "wheels/py39/pytidyhtml5-2024.10.24-cp39-cp39-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
-                "input_file_aarch64": "wheels/py39/pytidyhtml5-2024.10.24-cp39-cp39-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl"
-            },
-            {
-                "module": "tinycss2",
-                "input_file": "wheels/py3/tinycss2-1.4.0-py3-none-any.whl"
-            },
-            {
-                "module": "webencodings",
-                "input_file": "wheels/shared/webencodings-0.5.1-py2.py3-none-any.whl"
-            }
-        ]
-    },
     "pip313_dependencies": {
         "wheel": [
             {
