@@ -1,4 +1,4 @@
-# File: smtp_consts.py
+# This source file is smtp_consts.py.
 #
 # Copyright (c) 2016-2026 Splunk Inc.
 #

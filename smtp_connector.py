@@ -1,4 +1,4 @@
-# File: smtp_connector.py
+# This source file is smtp_connector.py.
 #
 # Copyright (c) 2016-2026 Splunk Inc.
 #
@@ -72,14 +72,11 @@ class SmtpConnector(BaseConnector):
         self._auth_mechanism = None
 
     def initialize(self):
-        # config = self.get_config()
         self._state = self.load_state()
         if not isinstance(self._state, dict):
             self.debug_print("Resetting the state file with the default format")
             self._reset_state()
             return self.set_status(phantom.APP_ERROR, consts.SMTP_STATE_FILE_CORRUPT_ERROR)
-
-        # action_result = self.add_action_result(ActionResult())
 
         # skipping the validation for email
         self.set_validator("email", lambda input: True)
@@ -679,7 +676,6 @@ class SmtpConnector(BaseConnector):
                 auth_string = self._generate_oauth_string(
                     config[phantom.APP_JSON_USERNAME], self._access_token
                 )
-                # self._smtp_conn.ehlo(config.get("client_id"))
                 response_code, response_message = self._smtp_conn.docmd(
                     "AUTH", f"XOAUTH2 {auth_string}"
                 )
@@ -757,7 +753,6 @@ class SmtpConnector(BaseConnector):
 
             # need to decode/encode for utf-8 emails with html
             if message_encoding == "utf-8":
-                # text = text.decode('utf-8')
                 part_plain = MIMEText(text, "plain", "utf-8")
             else:
                 part_plain = MIMEText(text, "plain")
@@ -968,7 +963,6 @@ class SmtpConnector(BaseConnector):
         return value
 
     def _send_email(self, param, action_result):
-        # username = self.get_config()[phantom.APP_JSON_USERNAME]
         config = self.get_config()
 
         # Derive 'from' email address
@@ -1517,8 +1511,6 @@ class SmtpConnector(BaseConnector):
         msg = message_from_string(raw_email)
         email_from = msg.get("from", "")
         email_to_str = msg.get("to", "")
-        # email_to = ",".join(filter(lambda x: x, [ msg['to'], msg['cc'], msg['bcc'] ]))
-        # email_to = [y for x in email_to.split(',') for y in x.split() if y]
         # Filter method returns a Filter object on Python v3 and a List on Python v2
         # So, to maintain the uniformity the Filter object has been explicitly type casted to List
 
@@ -1598,8 +1590,6 @@ class SmtpConnector(BaseConnector):
 
 if __name__ == "__main__":
     import argparse
-
-    # pudb.set_trace()
 
     argparser = argparse.ArgumentParser()
 
